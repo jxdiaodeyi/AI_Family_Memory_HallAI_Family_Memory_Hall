@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# 虚拟环境和本地工具缓存
+.venv/
+.cache/
+
+# 本地环境变量和密钥
+.env
+.env.*
+!.env.example
+
+# 用户上传内容、AI 生成内容和本地数据库
+data/*
+!data/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# 编辑器和系统文件
+.agents/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
