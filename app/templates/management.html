@@ -1,0 +1,85 @@
+﻿{% extends "base.html" %}
+
+{% block title %}回忆录管理{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <p class="eyebrow">回忆录管理台</p>
+    <h1>先为不同用户建立记忆馆，<br>再进入各自的回忆录。</h1>
+    <p class="hero-copy">
+      这里负责管理所有用户回忆录。每个画框代表一本独立回忆录，进入后才能继续上传照片、生成故事和做检索。
+    </p>
+    <div class="hero-actions">
+      <a class="primary-action" href="/photo-restore">进入老照片修复页</a>
+    </div>
+  </section>
+
+  <section class="management-panel">
+    <div class="section-head">
+      <span class="step-number">01</span>
+      <h2>新建用户回忆录</h2>
+    </div>
+
+    {% if error %}
+      <div class="alert" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form class="owner-form" action="/memoirs" method="post">
+      <input name="owner_name" type="text" placeholder="例如：王秀兰、李建国、张老师" required>
+      <button type="submit">创建记忆馆</button>
+    </form>
+
+    <form class="danger-form" action="/memoirs/delete-all" method="post">
+      <button class="danger-button" type="submit">删除全部回忆录</button>
+      <p>只清空数据库里的回忆录、记录和解析结果，不处理已上传图片文件。</p>
+    </form>
+  </section>
+
+  <section class="feature-panel">
+    <div class="section-head">
+      <span class="step-number">02</span>
+      <h2>独立功能入口</h2>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <strong>老照片修复</strong>
+        <p>单独上传需要增强的老照片，先做清晰度、对比度和基础色彩修复，不占用回忆录上传流程。</p>
+        <a class="secondary-action" href="/photo-restore">打开修复页</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="frame-section" aria-label="用户回忆录列表">
+    <div class="section-head">
+      <span class="step-number">03</span>
+      <h2>用户记忆馆</h2>
+    </div>
+
+    {% if owners %}
+      <div class="frame-grid">
+        {% for owner in owners %}
+          <article class="frame-card">
+            <a class="frame-link" href="/memoirs/{{ owner.id }}">
+              <div class="frame-shell">
+                <div class="memoir-cover">
+                  <span class="cover-mark">MEMOIR</span>
+                  <strong>{{ owner.title }}</strong>
+                  <p>像一本翻开的家庭记忆册，收纳这个用户的照片和故事。</p>
+                </div>
+              </div>
+            </a>
+            <div class="frame-meta">
+              <span>记录 {{ owner.record_count }} 条</span>
+              <span>创建于 {{ owner.created_at }}</span>
+            </div>
+            <form action="/memoirs/{{ owner.id }}/delete" method="post">
+              <button class="ghost-button" type="submit">删除这个回忆录</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">还没有任何用户回忆录，先创建第一本记忆馆。</p>
+    {% endif %}
+  </section>
+{% endblock %}

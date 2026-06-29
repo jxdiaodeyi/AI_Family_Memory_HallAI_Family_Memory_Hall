@@ -1,0 +1,106 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ record.simulated_title }}{% endblock %}
+
+{% block content %}
+  <section class="detail-hero">
+    <p class="eyebrow">完整 Demo 结果页</p>
+    <h1>{{ record.simulated_title }}</h1>
+    <p class="hero-copy">当前归属：{{ owner.title }}</p>
+    <p class="hero-copy">{{ record.simulated_summary }}</p>
+  </section>
+
+  {% if should_suggest_restore %}
+    <section class="suggestion-card">
+      <div>
+        <p class="eyebrow">修复建议</p>
+        <h2>这张照片的信息提取结果比较模糊</h2>
+        <p class="hero-copy">当前 OCR、人物、时间或地点线索里有较多“待补充/待识别”内容，建议先做一次老照片修复，再继续查看或后续扩展。</p>
+      </div>
+      <div class="suggestion-actions">
+        <form action="/memories/{{ record.id }}/restore" method="post">
+          <button type="submit">是，执行老照片修复</button>
+        </form>
+        <a class="secondary-action" href="/photo-restore">去独立修复页看看</a>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="compare-grid">
+    <article class="photo-panel">
+      <span class="panel-label">原始照片</span>
+      <img src="{{ record.original_photo_url }}" alt="原始照片">
+    </article>
+    <article class="photo-panel">
+      <span class="panel-label">修复结果</span>
+      {% if record.has_restored_photo %}
+        <img src="{{ record.processed_photo_url }}" alt="修复后的照片">
+      {% else %}
+        <div class="empty-photo-state">
+          <strong>尚未执行老照片修复</strong>
+          <p>当前记录只完成了回忆生成和信息提取。如果你觉得照片过旧、发黄或模糊，可以手动触发修复。</p>
+          <form action="/memories/{{ record.id }}/restore" method="post">
+            <button type="submit">立即修复这张照片</button>
+          </form>
+        </div>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="insight-grid">
+    <article>
+      <span>用户描述</span>
+      <p>{{ record.story_input }}</p>
+    </article>
+    <article>
+      <span>修复说明</span>
+      <p>{{ record.restoration_note }}</p>
+    </article>
+    <article>
+      <span>动态化方案</span>
+      <p>{{ record.animation_note }}</p>
+    </article>
+    <article>
+      <span>记录时间</span>
+      <p>{{ record.created_at }}</p>
+    </article>
+  </section>
+
+  <section class="insight-section" aria-label="照片信息提取结果">
+    <div class="section-head">
+      <span class="step-number">照片解析</span>
+      <h2>照片信息提取</h2>
+    </div>
+    <div class="insight-grid">
+      <article>
+        <span>OCR 文字</span>
+        <p>{{ record.ocr_text or '未提取到文字信息。' }}</p>
+      </article>
+      <article>
+        <span>场景摘要</span>
+        <p>{{ record.scene_summary or '未提取到场景摘要。' }}</p>
+      </article>
+      <article>
+        <span>人物线索</span>
+        <p>{{ record.people_hint or '待识别' }}</p>
+      </article>
+      <article>
+        <span>时间线索</span>
+        <p>{{ record.time_hint or '待识别' }}</p>
+      </article>
+      <article>
+        <span>地点线索</span>
+        <p>{{ record.location_hint or '待识别' }}</p>
+      </article>
+      <article>
+        <span>关键词</span>
+        <p>{{ record.keywords_text or '待提取' }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="actions">
+    <a class="primary-action" href="/memoirs/{{ owner.id }}">返回当前回忆录</a>
+    <a class="secondary-action" href="/memoirs/{{ owner.id }}/search?q={{ record.people_hint or record.simulated_title }}">用这条记录测试检索</a>
+  </section>
+{% endblock %}

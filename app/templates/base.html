@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="用 AI 修复老照片，记录照片背后的家庭故事。">
+    <title>{% block title %}AI 回忆录 Demo{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">时光拾忆</a>
+      <nav class="nav-actions" aria-label="主导航">
+        <a class="nav-link" href="/memoirs/manage">记忆馆</a>
+        <a class="nav-link" href="/photo-restore">老照片修复</a>
+        <a class="admin-link" href="/admin">后台管理</a>
+        {% if owner %}
+          <a class="nav-link" href="/memoirs/{{ owner.id }}">返回{{ owner.name }}的记忆馆</a>
+        {% endif %}
+      </nav>
+    </header>
+    <main class="page-shell">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

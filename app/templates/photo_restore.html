@@ -1,0 +1,72 @@
+﻿{% extends "base.html" %}
+
+{% block title %}老照片修复{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <p class="eyebrow">独立修复页</p>
+    <h1>只在需要的时候，<br>单独修复老照片。</h1>
+    <p class="hero-copy">
+      这个页面专门用于老照片修复，不会进入回忆录主流程。适合先把模糊、发黄、对比度偏低的照片做一次基础增强，再决定要不要放进某个用户回忆录。
+    </p>
+  </section>
+
+  <section class="upload-card" aria-labelledby="restore-title">
+    <div>
+      <span class="step-number">01</span>
+      <h2 id="restore-title">上传需要修复的照片</h2>
+      <p>支持 JPG、PNG、WebP，文件最大 {{ max_upload_mb }}MB。</p>
+      <p>当前 demo 会执行基础增强、对比度拉升和清晰度提升，后续可以替换成真实老照片修复模型。</p>
+    </div>
+
+    {% if error %}
+      <div class="alert" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form class="upload-form" action="/photo-restore" method="post" enctype="multipart/form-data">
+      <label class="file-picker" for="photo">
+        <span class="file-icon" aria-hidden="true">+</span>
+        <strong>点击选择照片</strong>
+        <span id="file-name">也可以将照片拖到这里</span>
+        <input
+          id="photo"
+          name="photo"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          required
+        >
+      </label>
+      <button type="submit">执行老照片修复</button>
+    </form>
+  </section>
+
+  {% if result %}
+    <section class="restore-result-section">
+      <div class="section-head">
+        <span class="step-number">02</span>
+        <h2>修复结果</h2>
+      </div>
+      <div class="compare-grid">
+        <article class="photo-panel">
+          <span class="panel-label">原始照片</span>
+          <img src="{{ result.original_photo_url }}" alt="原始照片">
+        </article>
+        <article class="photo-panel">
+          <span class="panel-label">修复后照片</span>
+          <img src="{{ result.processed_photo_url }}" alt="修复后照片">
+        </article>
+      </div>
+      <p class="hero-copy">{{ result.restoration_note }}</p>
+    </section>
+  {% endif %}
+
+  <script>
+    const input = document.querySelector("#photo");
+    const fileName = document.querySelector("#file-name");
+    if (input && fileName) {
+      input.addEventListener("change", () => {
+        fileName.textContent = input.files[0]?.name || "也可以将照片拖到这里";
+      });
+    }
+  </script>
+{% endblock %}

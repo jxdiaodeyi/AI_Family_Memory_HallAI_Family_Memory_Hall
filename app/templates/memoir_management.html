@@ -1,0 +1,67 @@
+﻿{% extends "base.html" %}
+
+{% block title %}用户记忆馆管理{% endblock %}
+
+{% block content %}
+  <section class="page-title">
+    <p class="eyebrow">用户记忆馆管理</p>
+    <h1>查找、创建和整理每一本回忆录。</h1>
+    <p class="hero-copy">管理页负责所有回忆录操作；点击任意画框即可进入对应用户的功能页面。</p>
+  </section>
+
+  <section class="toolbar-panel">
+    {% if error %}
+      <div class="alert" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form class="inline-form" action="/memoirs/manage" method="get">
+      <input name="q" type="text" value="{{ query or '' }}" placeholder="搜索用户姓名或称呼">
+      <button type="submit">查找</button>
+    </form>
+
+    <form class="inline-form" action="/memoirs" method="post">
+      <input name="owner_name" type="text" placeholder="新建记忆馆名称" required>
+      <button type="submit">新建</button>
+    </form>
+
+    <form action="/memoirs/delete-all" method="post">
+      <button class="danger-button" type="submit">删除全部</button>
+    </form>
+  </section>
+
+  <section class="home-section">
+    <div class="section-head section-head-between">
+      <div>
+        <span class="step-number">列表</span>
+        <h2>全部记忆馆</h2>
+      </div>
+      <a class="text-link" href="/">返回首页</a>
+    </div>
+
+    {% if owners %}
+      <div class="memoir-shelf management-shelf">
+        {% for owner in owners %}
+          <article class="managed-memoir-card">
+            <a class="memoir-frame-card" href="/memoirs/{{ owner.id }}">
+              <div class="frame-shell">
+                <div class="memoir-cover">
+                  <span>MEMOIR</span>
+                  <strong>{{ owner.title }}</strong>
+                  <p>{{ owner.record_count }} 条回忆记录</p>
+                </div>
+              </div>
+            </a>
+            <div class="managed-card-footer">
+              <span>{{ owner.created_at }}</span>
+              <form action="/memoirs/{{ owner.id }}/delete" method="post">
+                <button class="ghost-button" type="submit">删除</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">{% if query %}没有找到匹配的回忆录。{% else %}还没有任何用户回忆录。{% endif %}</p>
+    {% endif %}
+  </section>
+{% endblock %}

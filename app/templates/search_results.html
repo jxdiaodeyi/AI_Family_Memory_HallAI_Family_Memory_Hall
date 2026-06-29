@@ -1,0 +1,49 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ owner.title }} | 回忆检索结果{% endblock %}
+
+{% block content %}
+  <section class="detail-hero">
+    <p class="eyebrow">检索测试</p>
+    <h1>{{ owner.title }} 的回忆检索结果</h1>
+    <p class="hero-copy">当前查询：{{ query or '未输入关键词' }}</p>
+  </section>
+
+  <section class="search-panel">
+    <form class="search-form" action="/memoirs/{{ owner.id }}/search" method="get">
+      <input name="q" type="text" value="{{ query }}" placeholder="例如：找爷爷奶奶的老家合影、奖状、操场照片">
+      <button type="submit">重新搜索</button>
+    </form>
+  </section>
+
+  {% if results %}
+    <section class="search-results" aria-label="检索结果列表">
+      <div class="section-head">
+        <span class="step-number">结果</span>
+        <h2>共找到 {{ results|length }} 条相关记录</h2>
+      </div>
+      <div class="result-list">
+        {% for item in results %}
+          <article class="result-card">
+            <div class="result-top">
+              <a href="/memories/{{ item.record_id }}"><strong>{{ item.title }}</strong></a>
+              <span class="capability-badge ready">相关度 {{ item.score }}</span>
+            </div>
+            <p>{{ item.summary }}</p>
+            <p>人物线索：{{ item.people_hint or '待补充' }}</p>
+            <p>时间线索：{{ item.time_hint or '待补充' }}</p>
+            <p>地点线索：{{ item.location_hint or '待补充' }}</p>
+            <p>关键词：{{ item.keywords_text or '待补充' }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    <p class="empty-state">{% if query %}没有找到匹配结果，可以换一个人物、地点或事件关键词再试。{% else %}先输入一个检索词试试，例如“老家院子”“毕业照”“爷爷奶奶”。{% endif %}</p>
+  {% endif %}
+
+  <section class="actions">
+    <a class="primary-action" href="/memoirs/{{ owner.id }}">返回当前回忆录</a>
+    <a class="secondary-action" href="/memoirs/manage">返回记忆馆管理页</a>
+  </section>
+{% endblock %}

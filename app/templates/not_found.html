@@ -1,0 +1,15 @@
+﻿{% extends "base.html" %}
+
+{% block title %}记录不存在{% endblock %}
+
+{% block content %}
+  <section class="detail-hero">
+    <p class="eyebrow">未找到内容</p>
+    <h1>这条回忆记录不存在</h1>
+    <p class="hero-copy">{{ message or '可能是链接已失效，或者这条记录还没有生成。' }}</p>
+    <div class="actions">
+      <a class="primary-action" href="/">返回回忆录管理页</a>
+    </div>
+  </section>
+{% endblock %}
+

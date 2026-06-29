@@ -1,0 +1,105 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ owner.title }}{% endblock %}
+
+{% block content %}
+  <section class="hero hero-workspace">
+    <p class="eyebrow">用户回忆录</p>
+    <h1>{{ owner.title }}</h1>
+    <p class="hero-copy">
+      这里是 {{ owner.name }} 的独立回忆录空间。你可以继续使用上传、故事生成、信息提取和检索能力，
+      同时把老照片修复作为按需触发的单独动作。
+    </p>
+    <p class="hero-copy">当前已收录 <strong>{{ owner.record_count }}</strong> 条回忆记录。</p>
+    <div class="hero-actions">
+      <a class="secondary-action" href="/memoirs/manage">返回记忆馆管理</a>
+      <a class="secondary-action" href="/photo-restore">需要单独修复老照片？去修复页</a>
+    </div>
+  </section>
+
+  <section class="search-panel" aria-labelledby="search-title">
+    <div class="section-head">
+      <span class="step-number">01</span>
+      <h2 id="search-title">当前回忆录内检索</h2>
+    </div>
+    <form class="search-form" action="/memoirs/{{ owner.id }}/search" method="get">
+      <input name="q" type="text" placeholder="例如：爷爷奶奶、老家院子、全家福、奖状">
+      <button type="submit">搜索回忆</button>
+    </form>
+  </section>
+
+  <section class="upload-card workspace-upload-card" aria-labelledby="upload-title">
+    <div>
+      <span class="step-number">02</span>
+      <h2 id="upload-title">上传一张照片，追加进这本回忆录</h2>
+      <p>支持 JPG、PNG、WebP，文件最大 {{ max_upload_mb }}MB。</p>
+      <p>当前流程默认先做“信息提取 + 回忆生成”，只有在你需要时才单独执行老照片修复。</p>
+    </div>
+
+    {% if error %}
+      <div class="alert" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form class="upload-form" action="/memoirs/{{ owner.id }}/upload" method="post" enctype="multipart/form-data">
+      <label class="file-picker" for="photo">
+        <span class="file-icon" aria-hidden="true">+</span>
+        <strong>点击选择照片</strong>
+        <span id="file-name">也可以将照片拖到这里</span>
+        <input
+          id="photo"
+          name="photo"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          required
+        >
+      </label>
+      <label class="story-field" for="story_text">
+        <span>补一句这张照片的往事</span>
+        <textarea
+          id="story_text"
+          name="story_text"
+          rows="4"
+          placeholder="例如：这是 1998 年爷爷奶奶在老家院子里拍的合影。"
+        ></textarea>
+      </label>
+      <button type="submit">上传并生成结果</button>
+    </form>
+  </section>
+
+  <section class="promise-grid" aria-label="产品特点">
+    <article><span>当前用户隔离</span><p>检索、最近记录、详情页内容都只围绕当前这本回忆录展开。</p></article>
+    <article><span>记录先落库</span><p>会把当前用户的照片路径、文字、提取结果和检索字段写入 SQLite。</p></article>
+    <article><span>修复单独触发</span><p>如果照片解析信息很模糊，详情页会给出修复提示，再由你决定是否调用老照片修复功能。</p></article>
+  </section>
+
+  <section class="memory-list" aria-label="最近生成的回忆记录">
+    <div class="section-head">
+      <span class="step-number">03</span>
+      <h2>最近生成的记录</h2>
+    </div>
+    {% if records %}
+      <div class="memory-grid">
+        {% for record in records %}
+          <a class="memory-card" href="/memories/{{ record.id }}">
+            <img src="{{ record.processed_photo_url or record.original_photo_url }}" alt="{{ record.original_name }}">
+            <strong>{{ record.simulated_title }}</strong>
+            <p>{{ record.simulated_summary }}</p>
+            <span>{{ record.created_at }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">这本回忆录还没有记录，先上传第一张照片试试。</p>
+    {% endif %}
+  </section>
+
+  <script>
+    const input = document.querySelector("#photo");
+    const fileName = document.querySelector("#file-name");
+    if (input && fileName) {
+      input.addEventListener("change", () => {
+        fileName.textContent = input.files[0]?.name || "也可以将照片拖到这里";
+      });
+    }
+  </script>
+{% endblock %}

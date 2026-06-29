@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}照片上传成功 · 时光拾忆{% endblock %}
+
+{% block content %}
+  <section class="result-layout">
+    <div class="photo-frame">
+      <img src="{{ photo_url }}" alt="刚刚上传的照片">
+    </div>
+    <div class="result-copy">
+      <p class="eyebrow">上传完成</p>
+      <h1>照片上传成功</h1>
+      <p class="file-detail">原始文件：{{ original_name }}</p>
+      <p>这张照片已经进入回忆录工作区。下一步将围绕它采集时间、地点、人物和故事。</p>
+      <div class="actions">
+        <a class="primary-action" href="/">继续上传</a>
+        <span>照片修复功能即将加入</span>
+      </div>
+    </div>
+  </section>
+{% endblock %}
